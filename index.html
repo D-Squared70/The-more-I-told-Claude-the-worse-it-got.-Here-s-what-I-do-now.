@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills — D-Squared</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&family=Figtree:wght@300;400;500;600;700&family=Azeret+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B0F;
+    --bg-raised: #131318;
+    --bg-surface: #1A1A21;
+    --text: #E8E2D8;
+    --text-dim: #7A7580;
+    --text-muted: #4A4650;
+    --border: #2A2830;
+    --accent-1: #C4956A;
+    --accent-2: #6AABB5;
+    --accent-3: #8DAA7E;
+    --accent-4: #B87D7D;
+    --accent-5: #9B8AC4;
+    --accent-6: #B5986A;
+    --accent-7: #6AABB5;
+    --accent-8: #C4956A;
+    --nav-width: 220px;
+    --slide-accent: var(--accent-1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Figtree', sans-serif; font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    opacity: 0.025; pointer-events: none; z-index: 9999;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 200px 200px;
+  }
+
+  /* ─── Navigation ─── */
+  .chapter-nav {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: var(--nav-width); display: flex; flex-direction: column;
+    justify-content: center; padding: 40px 0 40px 24px; z-index: 100;
+  }
+  .nav-line {
+    position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border);
+  }
+  .nav-line-progress {
+    position: absolute; top: 0; width: 1px;
+    background: var(--slide-accent);
+    transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.6s ease;
+    z-index: 1;
+  }
+  .nav-item { position: relative; padding: 10px 0 10px 28px; cursor: pointer; }
+  .nav-dot {
+    position: absolute; left: 7.5px; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2;
+  }
+  .nav-item.active .nav-dot {
+    background: var(--slide-accent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--slide-accent) 40%, transparent);
+    width: 9px; height: 9px;
+  }
+  .nav-item.visited .nav-dot { background: var(--slide-accent); }
+  .nav-label {
+    font-family: 'Figtree', sans-serif; font-size: 11px; font-weight: 400;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-muted); transition: color 0.3s ease; line-height: 1.3;
+  }
+  .nav-item.active .nav-label { color: var(--text); font-weight: 500; }
+  .nav-item.visited .nav-label { color: var(--text-dim); }
+  .nav-item:hover .nav-label { color: var(--text-dim); }
+
+  /* ─── Slide Counter ─── */
+  .slide-counter {
+    position: fixed; top: 32px; right: 40px;
+    font-family: 'Azeret Mono', monospace; font-size: 13px; font-weight: 300;
+    color: var(--text-muted); z-index: 100; letter-spacing: 0.05em;
+  }
+  .slide-counter .current-num { color: var(--text-dim); }
+
+  /* ─── Slides ─── */
+  .slides-container {
+    position: fixed; top: 0; left: var(--nav-width); right: 0; bottom: 0; overflow: hidden;
+  }
+  .slide {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px 80px; opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .slide-inner {
+    width: 100%; max-width: 1000px;
+    display: flex; flex-direction: column; align-items: center; gap: 32px;
+  }
+  .slide[data-accent="1"] { --slide-accent: var(--accent-1); }
+  .slide[data-accent="2"] { --slide-accent: var(--accent-2); }
+  .slide[data-accent="3"] { --slide-accent: var(--accent-3); }
+  .slide[data-accent="4"] { --slide-accent: var(--accent-4); }
+  .slide[data-accent="5"] { --slide-accent: var(--accent-5); }
+  .slide[data-accent="6"] { --slide-accent: var(--accent-6); }
+  .slide[data-accent="7"] { --slide-accent: var(--accent-7); }
+  .slide[data-accent="8"] { --slide-accent: var(--accent-8); }
+
+  /* ─── Typography ─── */
+  .section-num {
+    font-family: 'Newsreader', serif; font-size: 13px; font-weight: 400;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--slide-accent); opacity: 0.7;
+  }
+  .slide-title {
+    font-family: 'Newsreader', serif; font-weight: 400; font-size: 52px;
+    line-height: 1.15; text-align: center; color: var(--text); letter-spacing: -0.01em;
+  }
+  .slide-title em { font-style: italic; color: var(--slide-accent); }
+  .slide-subtitle {
+    font-family: 'Figtree', sans-serif; font-size: 18px; font-weight: 300;
+    color: var(--text-dim); text-align: center; max-width: 600px; line-height: 1.6;
+  }
+
+  /* ─── Reusable SVG containers ─── */
+  .full-svg { width: 100%; max-width: 760px; }
+  .full-svg svg { width: 100%; height: auto; }
+  .mid-svg { width: 100%; max-width: 700px; }
+  .mid-svg svg { width: 100%; height: auto; }
+
+  /* ─── Slide 1: Paradox ─── */
+  .paradox-chart { width: 100%; max-width: 700px; height: 320px; }
+  .paradox-chart svg { width: 100%; height: 100%; }
+
+  /* ─── Slide 2: Context bar ─── */
+  .context-visual { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 12px; }
+  .context-bar { height: 40px; border-radius: 6px; display: flex; overflow: hidden; border: 1px solid var(--border); }
+  .context-fill { height: 100%; display: flex; align-items: center; justify-content: center; font-family: 'Azeret Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .context-fill.instructions { background: color-mix(in srgb, var(--slide-accent) 20%, var(--bg-raised)); color: var(--slide-accent); border-right: 1px solid var(--border); }
+  .context-fill.remaining { background: var(--bg-raised); color: var(--text-muted); flex: 1; }
+  .context-label { display: flex; justify-content: space-between; font-family: 'Azeret Mono', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em; }
+
+  /* ─── Slide 3: File tree ─── */
+  .file-tree {
+    font-family: 'Azeret Mono', monospace; font-size: 17px; font-weight: 400;
+    line-height: 2.2; color: var(--text-dim); text-align: left; padding: 32px 0;
+  }
+  .file-tree .highlight { color: var(--slide-accent); font-weight: 500; }
+  .file-tree .dim { color: var(--text-muted); }
+  .file-tree .hint { color: var(--text-muted); font-size: 13px; }
+
+  /* ─── Slide 4: Two parts ─── */
+  .two-parts { display: flex; flex-direction: column; gap: 3px; width: 100%; max-width: 580px; }
+  .part-block { border: 1px solid var(--border); border-radius: 8px; padding: 20px 28px; display: flex; align-items: center; gap: 20px; }
+  .part-block.small { background: var(--bg-raised); }
+  .part-block.large {
+    background: var(--bg-raised); min-height: 140px;
+    flex-direction: column; align-items: flex-start; gap: 8px;
+    border-color: var(--text-muted); border-style: dashed; opacity: 0.45;
+  }
+  .part-label { font-family: 'Azeret Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slide-accent); }
+  .part-desc { font-family: 'Figtree', sans-serif; font-size: 15px; color: var(--text-dim); font-weight: 300; }
+  .part-meta { font-family: 'Azeret Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  .part-bullets { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .part-bullets li { font-family: 'Figtree', sans-serif; font-size: 14px; color: var(--text-dim); font-weight: 300; }
+  .part-bullets li::before { content: '·'; margin-right: 10px; color: var(--text-muted); }
+
+  /* ─── Slide 6: Dual column ─── */
+  .dual-column { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; max-width: 800px; }
+  .col-card { border: 1px solid var(--border); border-radius: 10px; padding: 32px 28px; background: var(--bg-raised); display: flex; flex-direction: column; gap: 16px; }
+  .col-card.accent-border { border-color: color-mix(in srgb, var(--slide-accent) 40%, var(--border)); }
+  .col-title { font-family: 'Figtree', sans-serif; font-size: 20px; font-weight: 600; color: var(--text); }
+  .col-body { font-family: 'Figtree', sans-serif; font-size: 15px; font-weight: 300; color: var(--text-dim); line-height: 1.7; }
+  .col-tag { font-family: 'Azeret Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; padding: 4px 10px; border-radius: 4px; display: inline-block; width: fit-content; }
+  .col-tag.always { color: var(--text-dim); background: var(--bg-surface); border: 1px solid var(--border); }
+  .col-tag.demand { color: var(--slide-accent); background: color-mix(in srgb, var(--slide-accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--slide-accent) 20%, transparent); }
+
+  /* ─── Slide 7: Combined decision ─── */
+  .combined-decision { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 24px; }
+  .formula-row { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 8px; }
+  .formula-pill { font-family: 'Figtree', sans-serif; font-size: 16px; font-weight: 500; color: var(--text-dim); padding: 10px 24px; border: 1px solid var(--border); border-radius: 50px; background: var(--bg-raised); }
+  .formula-op { font-family: 'Newsreader', serif; font-size: 28px; font-style: italic; color: var(--text-muted); }
+  .formula-result { font-family: 'Figtree', sans-serif; font-size: 16px; font-weight: 600; color: var(--slide-accent); padding: 10px 24px; border: 1.5px solid var(--slide-accent); border-radius: 50px; background: color-mix(in srgb, var(--slide-accent) 6%, transparent); }
+  .decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; border-radius: 12px; overflow: hidden; }
+  .decision-cell { padding: 24px 20px; background: var(--bg-raised); display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
+  .decision-cell.header { background: var(--bg-surface); }
+  .cell-label { font-family: 'Azeret Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+  .cell-value { font-family: 'Figtree', sans-serif; font-size: 14px; font-weight: 400; color: var(--text-dim); }
+  .cell-verdict { font-family: 'Figtree', sans-serif; font-size: 14px; font-weight: 600; }
+  .cell-verdict.yes { color: var(--slide-accent); }
+  .cell-verdict.no { color: var(--text-muted); }
+
+  /* ─── Prompt block ─── */
+  .prompt-block {
+    width: 100%; max-width: 780px;
+    background: var(--bg-raised); border: 1px solid var(--border); border-radius: 10px;
+    padding: 32px 36px;
+    font-family: 'Azeret Mono', monospace; font-size: 14.5px; font-weight: 400; line-height: 1.9;
+    color: var(--text-dim); text-align: left; position: relative;
+  }
+  .prompt-block .prompt-highlight { color: var(--slide-accent); }
+  .prompt-block .prompt-variable { color: var(--slide-accent); background: color-mix(in srgb, var(--slide-accent) 10%, transparent); padding: 1px 6px; border-radius: 3px; }
+  .prompt-block::before {
+    content: 'PROMPT'; position: absolute; top: -9px; left: 24px;
+    font-family: 'Azeret Mono', monospace; font-size: 9px; font-weight: 500;
+    letter-spacing: 0.15em; color: var(--text-muted); background: var(--bg-raised); padding: 0 8px;
+  }
+
+  .method-badge {
+    font-family: 'Azeret Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--slide-accent);
+    border: 1px solid color-mix(in srgb, var(--slide-accent) 30%, transparent);
+    padding: 6px 16px; border-radius: 50px;
+  }
+  .setup-path { display: flex; align-items: center; gap: 16px; padding: 20px 0; }
+  .setup-step { font-family: 'Figtree', sans-serif; font-size: 17px; font-weight: 400; color: var(--text-dim); }
+  .setup-step.final { color: var(--slide-accent); font-weight: 600; }
+  .setup-chevron { color: var(--text-muted); font-size: 14px; }
+  .three-answers { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 660px; margin-bottom: 16px; }
+  .answer-row { display: grid; grid-template-columns: 40px 1fr; gap: 16px; align-items: center; }
+  .answer-num { font-family: 'Newsreader', serif; font-size: 28px; font-weight: 300; color: var(--slide-accent); text-align: center; }
+  .answer-text { font-family: 'Figtree', sans-serif; font-size: 16px; font-weight: 400; color: var(--text); line-height: 1.5; }
+
+  /* ─── Gauge ─── */
+  .gauge-visual { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; max-width: 600px; }
+  .gauge-bar { width: 100%; height: 6px; background: var(--bg-surface); border-radius: 3px; position: relative; }
+  .gauge-fill { position: absolute; left: 10%; width: 30%; height: 100%; background: var(--slide-accent); border-radius: 3px; box-shadow: 0 0 16px color-mix(in srgb, var(--slide-accent) 30%, transparent); }
+  .gauge-markers { display: flex; justify-content: space-between; width: 100%; font-family: 'Azeret Mono', monospace; font-size: 12px; color: var(--text-muted); }
+  .gauge-markers .sweet-spot { color: var(--slide-accent); font-weight: 500; }
+
+  /* ─── Route ─── */
+  .route-visual { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; max-width: 500px; }
+  .route-question { font-family: 'Newsreader', serif; font-size: 22px; font-style: italic; color: var(--text); text-align: center; padding-bottom: 16px; }
+  .route-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
+  .route-card { border: 1px solid var(--border); border-radius: 10px; padding: 24px 20px; background: var(--bg-raised); text-align: center; display: flex; flex-direction: column; gap: 12px; }
+  .route-condition { font-family: 'Figtree', sans-serif; font-size: 13px; font-weight: 300; color: var(--text-dim); }
+  .route-arrow { color: var(--text-muted); font-size: 16px; }
+  .route-method { font-family: 'Newsreader', serif; font-size: 18px; font-weight: 400; font-style: italic; color: var(--slide-accent); }
+
+  /* ─── Recap ─── */
+  .recap-container { display: flex; flex-direction: column; align-items: center; gap: 40px; width: 100%; max-width: 700px; }
+  .recap-card {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px;
+    padding: 40px; background: var(--bg-raised); text-align: center;
+    opacity: 0; transform: translateY(12px);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); display: none;
+  }
+  .recap-card.visible { display: block; opacity: 1; transform: translateY(0); }
+  .recap-num { font-family: 'Newsreader', serif; font-size: 60px; font-weight: 300; line-height: 1; margin-bottom: 16px; }
+  .recap-text { font-family: 'Figtree', sans-serif; font-size: 22px; font-weight: 400; color: var(--text); line-height: 1.5; }
+  .recap-pills { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .recap-pill {
+    font-family: 'Azeret Mono', monospace; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 50px;
+    border: 1px solid color-mix(in srgb, var(--slide-accent) 30%, transparent);
+    color: var(--slide-accent); background: color-mix(in srgb, var(--slide-accent) 6%, transparent);
+  }
+  .recap-dots { display: flex; gap: 10px; }
+  .recap-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); transition: all 0.3s ease; }
+  .recap-dot.active { background: var(--slide-accent); box-shadow: 0 0 8px color-mix(in srgb, var(--slide-accent) 40%, transparent); }
+
+  /* ─── Tool logos ─── */
+  .tool-logos {
+    display: flex; align-items: center; gap: 14px; margin-top: 8px;
+  }
+  .tool-logos img {
+    width: 32px; height: 32px; object-fit: contain;
+    opacity: 0.45; filter: grayscale(0.15);
+    transition: opacity 0.3s ease;
+  }
+  .tool-logos img[alt="Claude"] {
+    width: 36px; height: 36px;
+  }
+  .tool-logos img:hover { opacity: 0.7; }
+  .tool-logos .logo-divider {
+    width: 1px; height: 18px; background: var(--text-muted); opacity: 0.35;
+  }
+</style>
+</head>
+<body>
+
+<nav class="chapter-nav" id="chapterNav">
+  <div class="nav-line"></div>
+  <div class="nav-line-progress" id="navProgress"></div>
+</nav>
+
+<div class="slide-counter">
+  <span class="current-num" id="currentSlide">01</span><span> / </span><span id="totalSlides">17</span>
+</div>
+
+<div class="slides-container">
+
+  <!-- ═══ 0 — THE PROBLEM: Instruction Paradox ═══ -->
+  <div class="slide" data-chapter="0" data-accent="1">
+    <div class="slide-inner">
+      <div class="section-num">The Problem</div>
+      <div class="slide-title">The Instruction <em>Paradox</em></div>
+      <div class="paradox-chart">
+        <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+          <line x1="70" y1="240" x2="660" y2="240" stroke="#2A2830" stroke-width="1"/>
+          <line x1="70" y1="30" x2="70" y2="240" stroke="#2A2830" stroke-width="1"/>
+          <text x="365" y="272" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="11" text-anchor="middle" letter-spacing="0.08em">INSTRUCTIONS ADDED</text>
+          <text x="18" y="140" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="11" text-anchor="middle" letter-spacing="0.08em" transform="rotate(-90, 18, 140)">OUTPUT QUALITY</text>
+          <path d="M 70 220 Q 180 210 260 90 Q 310 40 360 60 Q 460 120 560 200 Q 610 230 660 238" stroke="#C4956A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <line x1="200" y1="30" x2="200" y2="240" stroke="#C4956A" stroke-width="1" stroke-dasharray="4,6" opacity="0.35"/>
+          <line x1="350" y1="30" x2="350" y2="240" stroke="#C4956A" stroke-width="1" stroke-dasharray="4,6" opacity="0.35"/>
+          <rect x="200" y="30" width="150" height="210" fill="#C4956A" opacity="0.03"/>
+          <circle cx="268" cy="62" r="5" fill="none" stroke="#C4956A" stroke-width="1.5"/>
+          <text x="268" y="46" fill="#C4956A" font-family="Figtree, sans-serif" font-size="12" text-anchor="middle" font-weight="500">Sweet spot</text>
+          <text x="530" y="55" fill="#4A4650" font-family="Figtree, sans-serif" font-size="12" text-anchor="middle" font-style="italic">Diminishing returns</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 1 — THE PROBLEM: Always Loaded ═══ -->
+  <div class="slide" data-chapter="0" data-accent="1">
+    <div class="slide-inner">
+      <div class="section-num">The Problem</div>
+      <div class="slide-title">Instructions <em>Always Loaded</em></div>
+      <div class="context-visual">
+        <div class="context-bar">
+          <div class="context-fill instructions" style="width: 70%;">Instructions</div>
+          <div class="context-fill remaining">Room left</div>
+        </div>
+        <div class="context-label">
+          <span>More you add →</span>
+          <span>← Less room for thinking</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 2 — WHAT IS A SKILL: Folder / File ═══ -->
+  <div class="slide" data-chapter="1" data-accent="2">
+    <div class="slide-inner">
+      <div class="section-num">What Is a Skill</div>
+      <div class="slide-title">A Folder. <em>A File.</em></div>
+      <div class="file-tree">
+        <div>my-skill/</div>
+        <div>├── <span class="highlight">SKILL.md</span>       <span class="dim">← required</span></div>
+        <div>├── <span class="dim">references/</span>    <span class="hint">(templates, examples)</span></div>
+        <div>├── <span class="dim">scripts/</span>       <span class="hint">(helper automation)</span></div>
+        <div>└── <span class="dim">assets/</span>        <span class="hint">(images, files)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 3 — WHAT IS A SKILL: Two Parts ═══ -->
+  <div class="slide" data-chapter="1" data-accent="2">
+    <div class="slide-inner">
+      <div class="section-num">What Is a Skill</div>
+      <div class="slide-title"><em>Two</em> Parts</div>
+      <div class="two-parts">
+        <div class="part-block small">
+          <div>
+            <div class="part-label">Part 1 — Description</div>
+            <div class="part-desc">Name + one sentence about what it does</div>
+          </div>
+          <div class="part-meta">← Read at startup</div>
+        </div>
+        <div class="part-block large">
+          <div class="part-label">Part 2 — Full Instructions</div>
+          <ul class="part-bullets">
+            <li>Steps</li>
+            <li>Format</li>
+            <li>Rules</li>
+            <li>Examples</li>
+          </ul>
+          <div class="part-meta" style="margin-top: auto;">← Loaded only when matched</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 4 — WHAT IS A SKILL: On Demand ═══ -->
+  <!--
+    SVG layout math:
+    - 10 circles, radius 21, viewBox 760 wide
+    - Circles at x: 50, 123, 196, 269, 342, 415, 488, 561, 634, 707
+    - Circle 4 center: x=269, bottom edge at y=71
+    - Trunk: (269, 71) → (269, 108)
+    - 4 leaf boxes mirroring slide 2 file tree, uniform 74px wide, 12px gap:
+    - Total: 4×74 + 3×12 = 332, centered on 269 → start x=103
+    - Box 1 (SKILL.md):    x=103, center=140
+    - Box 2 (references/):  x=189, center=226
+    - Box 3 (scripts/):     x=275, center=312
+    - Box 4 (assets/):      x=361, center=398
+    - Horizontal bar: from x=140 to x=398 at y=108
+    - Vertical stems: from y=108 to y=134 at each center
+    - Boxes: y=136, height=26, rx=4
+    - Text baseline: y=153
+  -->
+  <div class="slide" data-chapter="1" data-accent="2">
+    <div class="slide-inner">
+      <div class="section-num">What Is a Skill</div>
+      <div class="slide-title">Loads <em>On Demand</em></div>
+      <div class="slide-subtitle">10 skills set up. AI reads 10 short descriptions.</div>
+      <div class="full-svg">
+        <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+          <!-- 10 circles -->
+          <circle cx="50"  cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="50"   y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">1</text>
+          <circle cx="123" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="123"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">2</text>
+          <circle cx="196" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="196"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">3</text>
+          <!-- Circle 4 — lit -->
+          <circle cx="269" cy="50" r="21" fill="none" stroke="#6AABB5" stroke-width="1.5"/>
+          <circle cx="269" cy="50" r="27" fill="none" stroke="#6AABB5" stroke-width="0.5" opacity="0.2"/>
+          <text   x="269"  y="55" fill="#6AABB5" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle" font-weight="500">4</text>
+          <circle cx="342" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="342"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">5</text>
+          <circle cx="415" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="415"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">6</text>
+          <circle cx="488" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="488"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">7</text>
+          <circle cx="561" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="561"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">8</text>
+          <circle cx="634" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="634"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">9</text>
+          <circle cx="707" cy="50" r="21" fill="none" stroke="#2A2830" stroke-width="1.5"/>
+          <text   x="707"  y="55" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="12" text-anchor="middle">10</text>
+
+          <!-- Trunk from circle 4 -->
+          <line x1="269" y1="71" x2="269" y2="108" stroke="#6AABB5" stroke-width="1" opacity="0.5"/>
+          <!-- Horizontal connector -->
+          <line x1="140" y1="108" x2="398" y2="108" stroke="#6AABB5" stroke-width="1" opacity="0.35"/>
+          <!-- Vertical stems -->
+          <line x1="140" y1="108" x2="140" y2="134" stroke="#6AABB5" stroke-width="1" opacity="0.35"/>
+          <line x1="226" y1="108" x2="226" y2="134" stroke="#6AABB5" stroke-width="1" opacity="0.35"/>
+          <line x1="312" y1="108" x2="312" y2="134" stroke="#6AABB5" stroke-width="1" opacity="0.35"/>
+          <line x1="398" y1="108" x2="398" y2="134" stroke="#6AABB5" stroke-width="1" opacity="0.35"/>
+          <!-- Leaf boxes: 4 × 74px, 12px gap, mirroring slide 2 file tree -->
+          <rect x="103" y="136" width="74" height="26" rx="4" fill="rgba(106,171,181,0.10)" stroke="#6AABB5" stroke-width="1" opacity="0.8"/>
+          <text x="140" y="153" fill="#6AABB5" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" font-weight="500">SKILL.md</text>
+          <rect x="189" y="136" width="74" height="26" rx="4" fill="rgba(106,171,181,0.06)" stroke="rgba(106,171,181,0.25)" stroke-width="1"/>
+          <text x="226" y="153" fill="#6AABB5" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" opacity="0.8">references/</text>
+          <rect x="275" y="136" width="74" height="26" rx="4" fill="rgba(106,171,181,0.06)" stroke="rgba(106,171,181,0.25)" stroke-width="1"/>
+          <text x="312" y="153" fill="#6AABB5" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" opacity="0.8">scripts/</text>
+          <rect x="361" y="136" width="74" height="26" rx="4" fill="rgba(106,171,181,0.06)" stroke="rgba(106,171,181,0.25)" stroke-width="1"/>
+          <text x="398" y="153" fill="#6AABB5" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" opacity="0.8">assets/</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 5 — SKILLS + PROJECTS ═══ -->
+  <div class="slide" data-chapter="2" data-accent="3">
+    <div class="slide-inner">
+      <div class="section-num">Skills + Projects</div>
+      <div class="slide-title">The <em>Manager</em> and the Specialist</div>
+      <div class="dual-column">
+        <div class="col-card">
+          <div class="col-tag always">Always on</div>
+          <div class="col-title">Instructions</div>
+          <div class="col-body">The big picture</div>
+        </div>
+        <div class="col-card accent-border">
+          <div class="col-tag demand">On demand</div>
+          <div class="col-title">Skill</div>
+          <div class="col-body">The specific procedure</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 6 — WHEN TO USE ═══ -->
+  <div class="slide" data-chapter="3" data-accent="4">
+    <div class="slide-inner">
+      <div class="section-num">When to Use a Skill</div>
+      <div class="slide-title">Skill <em>or</em> Instructions?</div>
+      <div class="combined-decision">
+        <div class="formula-row">
+          <div class="formula-pill">Repetitive</div>
+          <div class="formula-op">+</div>
+          <div class="formula-pill">Strict Format</div>
+          <div class="formula-op">=</div>
+          <div class="formula-result">Skill</div>
+        </div>
+        <div class="decision-grid">
+          <div class="decision-cell header">
+            <div class="cell-label">Repetitive + Strict</div>
+            <div class="cell-value">Proposals, SOPs, Reports</div>
+            <div class="cell-verdict yes">→ Skill</div>
+          </div>
+          <div class="decision-cell header">
+            <div class="cell-label">Repetitive + Loose</div>
+            <div class="cell-value">Brainstorming, Research</div>
+            <div class="cell-verdict no">→ Instructions</div>
+          </div>
+          <div class="decision-cell">
+            <div class="cell-label">One-off + Strict</div>
+            <div class="cell-value">Special deliverable</div>
+            <div class="cell-verdict no">→ Prompt</div>
+          </div>
+          <div class="decision-cell">
+            <div class="cell-label">One-off + Loose</div>
+            <div class="cell-value">Quick questions, chat</div>
+            <div class="cell-verdict no">→ Just ask</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 7 — CREATING SKILLS: Enable Skill Creator ═══ -->
+  <div class="slide" data-chapter="4" data-accent="5">
+    <div class="slide-inner">
+      <div class="section-num">Creating Skills</div>
+      <div class="slide-title">Turn On the <em>Skill Creator</em></div>
+      <div class="setup-path">
+        <span class="setup-step">Customize</span>
+        <span class="setup-chevron">›</span>
+        <span class="setup-step">Skills</span>
+        <span class="setup-chevron">›</span>
+        <span class="setup-step">Examples</span>
+        <span class="setup-chevron">›</span>
+        <span class="setup-step final">Skill Creator ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 8 — Method 1 ═══ -->
+  <div class="slide" data-chapter="4" data-accent="5">
+    <div class="slide-inner">
+      <div class="method-badge">Method 1</div>
+      <div class="slide-title">Complete, Then <em>Capture</em></div>
+      <div class="prompt-block">Use the skill creator. Take what you just did — the steps you followed, the format you used, the decisions you made — and turn it into a <span class="prompt-highlight">reusable skill</span> I can use for this same type of task in the future.</div>
+    </div>
+  </div>
+
+  <!-- ═══ 9 — Method 2 ═══ -->
+  <div class="slide" data-chapter="4" data-accent="5">
+    <div class="slide-inner">
+      <div class="method-badge">Method 2</div>
+      <div class="slide-title">The Reverse <em>Interview</em></div>
+      <div class="prompt-block">Use the skill creator. I want to create a skill for <span class="prompt-variable">[describe your task — for example: writing client proposals after discovery calls]</span>. Interview me one question at a time to understand exactly how I do this, what the output should look like, and what rules I follow. Each answer should shape your next question. After <span class="prompt-highlight">15 to 20 questions</span>, generate the complete skill for me.</div>
+    </div>
+  </div>
+
+  <!-- ═══ 10 — Method 3 ═══ -->
+  <div class="slide" data-chapter="4" data-accent="5">
+    <div class="slide-inner">
+      <div class="method-badge">Method 3</div>
+      <div class="slide-title">Build From <em>Three Answers</em></div>
+      <div class="three-answers">
+        <div class="answer-row"><div class="answer-num">1</div><div class="answer-text">What does this skill do? Be specific.</div></div>
+        <div class="answer-row"><div class="answer-num">2</div><div class="answer-text">When should AI use it? List the trigger phrases.</div></div>
+        <div class="answer-row"><div class="answer-num">3</div><div class="answer-text">What does a perfect output look like? Give one real example.</div></div>
+      </div>
+      <div class="prompt-block">Use the skill creator. Here are the details for a new skill. Build it from the information below.<br><br><span class="prompt-variable">[paste your three answers]</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ 11 — MANAGING SKILLS: Descriptions Matter ═══ -->
+  <!--
+    SVG layout: side-by-side comparison, 680 wide × 280 tall
+    Left side "Few & Distinct": centered at x=155
+    - 3 pills: width 180, height 34, rx=17, gap 10, starting at y=46
+    - Arrow: solid line from bottom of pills to checkmark, arrowhead is solid filled
+    - Checkmark circle at y=230
+
+    Right side "Too Many & Similar": centered at x=525
+    - 5 pills: width 180, height 30, rx=15, gap 6
+    - Pair 1 (gold): Client Proposal + Client Quote
+    - Pair 2 (rose): Project Scope + Project Plan
+    - Neutral: Weekly Report
+    - Arrow + question mark below
+
+    Divider at x=340
+  -->
+  <div class="slide" data-chapter="5" data-accent="6">
+    <div class="slide-inner">
+      <div class="section-num">Managing Skills</div>
+      <div class="slide-title"><em>Descriptions</em> Matter</div>
+      <div class="mid-svg">
+        <svg viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- LEFT: Few & Distinct -->
+          <text x="155" y="22" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" letter-spacing="0.1em">FEW &amp; DISTINCT</text>
+
+          <rect x="65" y="42" width="180" height="34" rx="17" fill="#131318" stroke="#2A2830" stroke-width="1"/>
+          <text x="155" y="64" fill="#7A7580" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle">Client Proposal</text>
+
+          <rect x="65" y="86" width="180" height="34" rx="17" fill="#131318" stroke="#2A2830" stroke-width="1"/>
+          <text x="155" y="108" fill="#7A7580" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle">Weekly Report</text>
+
+          <rect x="65" y="130" width="180" height="34" rx="17" fill="#131318" stroke="#2A2830" stroke-width="1"/>
+          <text x="155" y="152" fill="#7A7580" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle">Meeting Recap</text>
+
+          <!-- Arrow: line stops at arrowhead top edge -->
+          <line x1="155" y1="176" x2="155" y2="214" stroke="#8DAA7E" stroke-width="1.5" opacity="0.6"/>
+          <!-- Solid filled arrowhead -->
+          <polygon points="149,214 155,226 161,214" fill="#8DAA7E" opacity="0.6"/>
+
+          <!-- Checkmark circle -->
+          <circle cx="155" cy="250" r="14" fill="none" stroke="#8DAA7E" stroke-width="1.5" opacity="0.6"/>
+          <polyline points="148,250 153,255 163,245" fill="none" stroke="#8DAA7E" stroke-width="1.5" opacity="0.8"/>
+
+          <!-- DIVIDER -->
+          <line x1="340" y1="30" x2="340" y2="270" stroke="#2A2830" stroke-width="1" stroke-dasharray="3,6"/>
+
+          <!-- RIGHT: Too Many & Similar -->
+          <text x="525" y="22" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" letter-spacing="0.1em">TOO MANY &amp; SIMILAR</text>
+
+          <!-- Pair 1: Gold accent — Client Proposal & Client Quote -->
+          <rect x="435" y="40" width="180" height="30" rx="15" fill="#131318" stroke="#B5986A" stroke-width="1" opacity="0.6"/>
+          <text x="525" y="60" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle" opacity="0.9">Client Proposal</text>
+
+          <rect x="435" y="76" width="180" height="30" rx="15" fill="#131318" stroke="#B5986A" stroke-width="1" opacity="0.6"/>
+          <text x="525" y="96" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle" opacity="0.9">Client Quote</text>
+
+          <!-- Pair 2: Rose accent — Project Scope & Project Plan -->
+          <rect x="435" y="116" width="180" height="30" rx="15" fill="#131318" stroke="#B87D7D" stroke-width="1" opacity="0.6"/>
+          <text x="525" y="136" fill="#B87D7D" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle" opacity="0.9">Project Scope</text>
+
+          <rect x="435" y="152" width="180" height="30" rx="15" fill="#131318" stroke="#B87D7D" stroke-width="1" opacity="0.6"/>
+          <text x="525" y="172" fill="#B87D7D" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle" opacity="0.9">Project Plan</text>
+
+          <!-- Neutral: Weekly Report -->
+          <rect x="435" y="192" width="180" height="30" rx="15" fill="#131318" stroke="#2A2830" stroke-width="1"/>
+          <text x="525" y="212" fill="#7A7580" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle">Weekly Report</text>
+
+          <!-- Arrow down -->
+          <line x1="525" y1="232" x2="525" y2="248" stroke="#B5986A" stroke-width="1.5" opacity="0.5"/>
+          <polygon points="519,248 525,258 531,248" fill="#B5986A" opacity="0.5"/>
+
+          <!-- Question mark -->
+          <text x="525" y="276" fill="#B5986A" font-family="Figtree, sans-serif" font-size="18" text-anchor="middle" opacity="0.7">?</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 12 — MANAGING SKILLS: Sweet Spot ═══ -->
+  <div class="slide" data-chapter="5" data-accent="6">
+    <div class="slide-inner">
+      <div class="section-num">Managing Skills</div>
+      <div class="slide-title">The <em>Sweet Spot</em></div>
+      <div class="gauge-visual">
+        <div class="gauge-bar"><div class="gauge-fill"></div></div>
+        <div class="gauge-markers">
+          <span>0</span>
+          <span class="sweet-spot">5 – 10</span>
+          <span>15</span>
+          <span>20</span>
+          <span>50+</span>
+        </div>
+      </div>
+      <div class="slide-subtitle">The bottleneck isn't performance — it's routing.</div>
+    </div>
+  </div>
+
+  <!-- ═══ 13 — MANAGING SKILLS: Audit ═══ -->
+  <div class="slide" data-chapter="5" data-accent="6">
+    <div class="slide-inner">
+      <div class="section-num">Managing Skills</div>
+      <div class="slide-title">The <em>Audit</em></div>
+      <div class="prompt-block">Review all my skill descriptions. <span class="prompt-highlight">Flag any that could be confused</span> with each other. For each conflict, tell me which skills to <span class="prompt-highlight">merge</span>, which to <span class="prompt-highlight">rewrite</span>, and suggest <span class="prompt-highlight">clearer descriptions</span> that make each skill's job distinct.</div>
+      <div class="prompt-block" style="margin-top: 16px;">Go ahead and <span class="prompt-highlight">make those changes</span>.</div>
+    </div>
+  </div>
+
+  <!-- ═══ 14 — MANAGING SKILLS: Global vs Project ═══ -->
+  <!--
+    SVG layout: 740 wide × 290 tall
+    Left: "GLOBAL SKILLS" header at top, large circle with 4 labeled dots
+    Right: "PROJECT SKILLS" header, 3 workspace boxes
+    Dots: each has a label immediately to its right (8px gap)
+  -->
+  <div class="slide" data-chapter="5" data-accent="6">
+    <div class="slide-inner">
+      <div class="section-num">Managing Skills</div>
+      <div class="slide-title"><em>Global</em> vs Project Skills</div>
+      <div class="full-svg">
+        <svg viewBox="0 0 740 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- LEFT: Global Skills -->
+          <text x="185" y="22" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" letter-spacing="0.12em">GLOBAL SKILLS</text>
+
+          <!-- Large circle -->
+          <circle cx="185" cy="155" r="105" fill="none" stroke="#B5986A" stroke-width="1" opacity="0.3"/>
+
+          <!-- Dot 1: Email — top-left area -->
+          <circle cx="135" cy="120" r="5" fill="#B5986A" opacity="0.55"/>
+          <text x="147" y="124" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="9" opacity="0.7">Email</text>
+
+          <!-- Dot 2: Recap — top-right area -->
+          <circle cx="220" cy="115" r="5" fill="#B5986A" opacity="0.55"/>
+          <text x="232" y="119" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="9" opacity="0.7">Recap</text>
+
+          <!-- Dot 3: SOP — bottom-left area -->
+          <circle cx="145" cy="175" r="5" fill="#B5986A" opacity="0.55"/>
+          <text x="157" y="179" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="9" opacity="0.7">SOP</text>
+
+          <!-- DIVIDER -->
+          <line x1="360" y1="10" x2="360" y2="270" stroke="#2A2830" stroke-width="1" stroke-dasharray="3,6"/>
+
+          <!-- RIGHT: Project Skills -->
+          <text x="555" y="22" fill="#B5986A" font-family="Azeret Mono, monospace" font-size="9" text-anchor="middle" letter-spacing="0.12em">PROJECT SKILLS</text>
+
+          <!-- Project A: Client Work -->
+          <rect x="400" y="44" width="145" height="90" rx="8" fill="none" stroke="#2A2830" stroke-width="1"/>
+          <text x="472" y="64" fill="#7A7580" font-family="Figtree, sans-serif" font-size="11" text-anchor="middle" font-weight="500">Client Work</text>
+          <circle cx="425" cy="88" r="4" fill="#B5986A" opacity="0.5"/>
+          <text x="436" y="92" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9">Proposal</text>
+          <circle cx="425" cy="112" r="4" fill="#B5986A" opacity="0.5"/>
+          <text x="436" y="116" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9">Invoice</text>
+
+          <!-- Project B: Content -->
+          <rect x="560" y="44" width="145" height="90" rx="8" fill="none" stroke="#2A2830" stroke-width="1"/>
+          <text x="632" y="64" fill="#7A7580" font-family="Figtree, sans-serif" font-size="11" text-anchor="middle" font-weight="500">Content</text>
+          <circle cx="585" cy="88" r="4" fill="#B5986A" opacity="0.5"/>
+          <text x="596" y="92" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9">Script</text>
+          <circle cx="585" cy="112" r="4" fill="#B5986A" opacity="0.5"/>
+          <text x="596" y="116" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9">Outline</text>
+
+          <!-- Project C: Operations -->
+          <rect x="475" y="152" width="145" height="90" rx="8" fill="none" stroke="#2A2830" stroke-width="1"/>
+          <text x="547" y="172" fill="#7A7580" font-family="Figtree, sans-serif" font-size="11" text-anchor="middle" font-weight="500">Operations</text>
+          <circle cx="500" cy="196" r="4" fill="#B5986A" opacity="0.5"/>
+          <text x="511" y="200" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9">Checklist</text>
+          <circle cx="500" cy="220" r="4" fill="#B5986A" opacity="0.5"/>
+          <text x="511" y="224" fill="#4A4650" font-family="Azeret Mono, monospace" font-size="9">Handoff</text>
+        </svg>
+      </div>
+      <div class="tool-logos">
+        <img src="thumbs/claude.png" alt="Claude">
+        <div class="logo-divider"></div>
+        <img src="codex.png" alt="Codex">
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 15 — START HERE ═══ -->
+  <div class="slide" data-chapter="6" data-accent="7">
+    <div class="slide-inner">
+      <div class="section-num">Start Here</div>
+      <div class="slide-title">Your <em>First</em> Skill</div>
+      <div class="route-visual">
+        <div class="route-question">Have you already done this task well with AI?</div>
+        <div class="route-paths">
+          <div class="route-card">
+            <div class="route-condition">Yes — I have a good output</div>
+            <div class="route-arrow">↓</div>
+            <div class="route-method">Complete, Capture</div>
+          </div>
+          <div class="route-card">
+            <div class="route-condition">No — it's still in my head</div>
+            <div class="route-arrow">↓</div>
+            <div class="route-method">Reverse Interview</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 16 — RECAP ═══ -->
+  <div class="slide" data-chapter="7" data-accent="8">
+    <div class="slide-inner">
+      <div class="section-num">Recap</div>
+      <div class="recap-container" id="recapContainer">
+        <div class="recap-card" data-recap="0">
+          <div class="recap-num" style="color: var(--accent-1);">01</div>
+          <div class="recap-text">More instructions ≠ better output</div>
+        </div>
+        <div class="recap-card" data-recap="1">
+          <div class="recap-num" style="color: var(--accent-3);">02</div>
+          <div class="recap-text">Instructions = manager · Skills = specialist</div>
+        </div>
+        <div class="recap-card" data-recap="2">
+          <div class="recap-num" style="color: var(--accent-4);">03</div>
+          <div class="recap-text">Repetitive + strict format = skill</div>
+        </div>
+        <div class="recap-card" data-recap="3">
+          <div class="recap-num" style="color: var(--accent-5);">04</div>
+          <div class="recap-text">Three ways to create — using the Skill Creator</div>
+          <div class="recap-pills">
+            <span class="recap-pill">Complete / Capture</span>
+            <span class="recap-pill">Reverse Interview</span>
+            <span class="recap-pill">Three Answers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const chapters = [
+    { name: 'The Problem',       slides: [0, 1] },
+    { name: 'What Is a Skill',   slides: [2, 3, 4] },
+    { name: 'Skills + Projects', slides: [5] },
+    { name: 'When to Use',       slides: [6] },
+    { name: 'Creating Skills',   slides: [7, 8, 9, 10] },
+    { name: 'Managing Skills',   slides: [11, 12, 13, 14] },
+    { name: 'Start Here',        slides: [15] },
+    { name: 'Recap',             slides: [16] }
+  ];
+
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentIndex = 0;
+  let recapStep = -1;
+  const totalRecapSteps = 4;
+  const nav = document.getElementById('chapterNav');
+  const navProgress = document.getElementById('navProgress');
+
+  chapters.forEach((ch, i) => {
+    const item = document.createElement('div');
+    item.className = 'nav-item';
+    item.dataset.chapter = i;
+    item.innerHTML = '<div class="nav-dot"></div><div class="nav-label">' + ch.name + '</div>';
+    item.addEventListener('click', () => goToSlide(ch.slides[0]));
+    nav.appendChild(item);
+  });
+
+  // Align nav line to exact center of dots after render
+  requestAnimationFrame(() => {
+    const firstDot = nav.querySelector('.nav-dot');
+    if (firstDot) {
+      const navRect = nav.getBoundingClientRect();
+      const dotRect = firstDot.getBoundingClientRect();
+      const cx = dotRect.left + dotRect.width / 2 - navRect.left;
+      document.querySelector('.nav-line').style.left = cx + 'px';
+      document.querySelector('.nav-line-progress').style.left = cx + 'px';
+    }
+  });
+
+  function goToSlide(index) {
+    if (index < 0 || index >= totalSlides) return;
+    slides[currentIndex].classList.remove('active');
+    currentIndex = index;
+    slides[currentIndex].classList.add('active');
+    if (currentIndex === totalSlides - 1) {
+      if (recapStep < 0) { recapStep = 0; updateRecap(); }
+    } else { recapStep = -1; resetRecap(); }
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('currentSlide').textContent = String(currentIndex + 1).padStart(2, '0');
+    document.getElementById('totalSlides').textContent = String(totalSlides);
+    const ch = parseInt(slides[currentIndex].dataset.chapter);
+    const a = slides[currentIndex].dataset.accent;
+    document.documentElement.style.setProperty('--slide-accent', 'var(--accent-' + a + ')');
+    const items = nav.querySelectorAll('.nav-item');
+    items.forEach((item, i) => {
+      item.classList.remove('active', 'visited');
+      if (i === ch) item.classList.add('active');
+      else if (i < ch) item.classList.add('visited');
+    });
+    if (items.length > 0) {
+      const active = items[ch];
+      const nr = nav.getBoundingClientRect();
+      const ir = active.getBoundingClientRect();
+      navProgress.style.height = (ir.top - nr.top + ir.height / 2) + 'px';
+    }
+  }
+
+  function updateRecap() {
+    document.querySelectorAll('.recap-card').forEach((c, i) => c.classList.toggle('visible', i === recapStep));
+    document.querySelectorAll('.recap-dot').forEach((d, i) => d.classList.toggle('active', i === recapStep));
+  }
+  function resetRecap() {
+    document.querySelectorAll('.recap-card').forEach(c => c.classList.remove('visible'));
+    document.querySelectorAll('.recap-dot').forEach(d => d.classList.remove('active'));
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentIndex === totalSlides - 1 && recapStep < totalRecapSteps - 1) { recapStep++; updateRecap(); return; }
+      goToSlide(currentIndex + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentIndex === totalSlides - 1 && recapStep > 0) { recapStep--; updateRecap(); return; }
+      goToSlide(currentIndex - 1);
+    }
+  });
+
+  slides[0].classList.add('active');
+  updateUI();
+})();
+</script>
+</body>
+</html>
